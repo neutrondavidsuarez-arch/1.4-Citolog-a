@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BioLearning - Tema 4</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+    <script type="text/javascript">
+        (function() {
+            emailjs.init({ publicKey: "3LjnpLaDboHWv0VPY" });
+        })();
+    </script>
+    <style>
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-fade-in { animation: fadeIn 0.4s ease-out forwards; }
+        .iframe-container { position: relative; width: 100%; height: 75vh; border-radius: 1.5rem; overflow: hidden; box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1); }
+        .nav-btn { transition: all 0.3s ease; border-bottom: 3px solid transparent; white-space: nowrap; }
+        .nav-btn:hover { transform: translateY(-2px); }
+        .nav-btn.active { border-color: #10b981; color: #10b981; }
+        @keyframes pulse-dot { 0%, 100% { opacity: 0.4; } 50% { opacity: 1; } }
+        .dot-pulse { animation: pulse-dot 1.2s infinite; }
+        .question-img { max-width: 100%; height: auto; border-radius: 0.5rem; margin: 0.5rem 0; }
+    </style>
+</head>
+<body class="bg-slate-50 font-sans min-h-screen">
+    <header class="bg-white shadow-md sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 py-4">
+            <div class="flex flex-col lg:flex-row justify-between items-center gap-4">
+                <div class="text-center lg:text-left">
+                    <h1 class="text-xl font-black text-emerald-600 tracking-tight">UNIDAD 4</h1>
+                    <p class="text-slate-500 font-bold text-xs uppercase">Tema 1.4: Citología</p>
+                </div>
+               
+                <nav class="flex flex-wrap justify-center gap-1 md:gap-4">
+                    <button onclick="prepQuiz('deber', this)" class="nav-btn active px-3 py-2 font-bold text-slate-700 flex items-center gap-2">
+                        <span>🧪</span> Deber
+                    </button>
+                    <button onclick="prepQuiz('evaluacion', this)" class="nav-btn px-3 py-2 font-bold text-slate-700 flex items-center gap-2">
+                        <span>📝</span> Repaso
+                    </button>
+                    <button onclick="prepQuiz('extra', this)" class="nav-btn px-3 py-2 font-bold text-slate-700 flex items-center gap-2">
+                        <span>📚</span> Práctica
+                    </button>
+                    <button onclick="prepQuiz('evaluacion_final', this)" class="nav-btn px-3 py-2 font-bold text-slate-700 flex items-center gap-2">
+                        <span>📊</span> Evaluación
+                    </button>
+                    <button onclick="showSection('pdf', this)" class="nav-btn px-3 py-2 font-bold text-slate-700 flex items-center gap-2">
+                        <span>📋</span> Pizarra
+                    </button>
+                    <button onclick="showSection('video', this)" class="nav-btn px-3 py-2 font-bold text-slate-700 flex items-center gap-2">
+                        <span>🎥</span> Video
+                    </button>
+                </nav>
+            </div>
+        </div>
+    </header>
+    <main id="app" class="max-w-5xl mx-auto p-6">
+    </main>
+    <script>
+        const DRIVE_PDF_URL = "https://drive.google.com/file/d/1qitqLIZnaaYqpScnuf-Qu3kxY37c-xdX/view?usp=sharing";
+        const DRIVE_VIDEO_URL = "https://drive.google.com/file/d/1tDG_n20vFGqnKkHTgIgIjMeh9u4pcI7z/view?usp=sharing";
+
+        // PRINCIPAL (Deber + Repaso) 30/10 preguntas
+const quizData = [
+{ question: 'El aparato de Golgi almacena, modifica y empaca sustancias de secreción como lípidos y proteínas para enviarlas al lugar donde hayan de cumplir su función. Los centríolos, la pared celular, cloroplastos y vacuolas son estructuras diferentes entre la célula animal y vegetal. En cambio, son estructuras comunes entre una célula animal y vegetal:', options: ['a) Aparato de Golgi y ribosomas.', 'b) Casquetes polares y retículos endoplasmáticos.', 'c) Mitocondrias y cloroplastos.', 'd) Nucléolo y pared celular.'], answer: 'a) Aparato de Golgi y ribosomas.', explanation: 'Estas estructuras están presentes tanto en células animales como vegetales.<br>Los centríolos, pared celular, cloroplastos y vacuolas grandes son diferenciales.', multi: 'OFF', maxSelect: 1 },
+{ question: 'La membrana celular también conocida como membrana plasmática, se encuentra estructurada por dos capas de fosfolípidos asociados a proteínas y glucolípidos. Los fosfolípidos realizan algún movimiento como, por ejemplo: pasan de una capa a otra, este movimiento se denomina:', options: ['a) Rotación', 'b) Flip-flop', 'c) Lateral'], answer: 'b) Flip-flop', explanation: 'Es el movimiento poco frecuente en el que un fosfolípido pasa de una monocapa a la otra de la membrana.', multi: 'OFF', maxSelect: 1 },
+{ question: '¿Cuál es el proceso de muerte celular programada que es esencial para el desarrollo y la homeostasis?', options: ['a) Necrosis', 'b) Apoptosis', 'c) Autofagia', 'd) Mitosis'], answer: 'b) Apoptosis', explanation: 'Es la muerte celular programada, ordenada y fisiológica, esencial para el desarrollo y el mantenimiento de la homeostasis.', multi: 'OFF', maxSelect: 1 },
+{ question: 'La membrana plasmática de las células epiteliales del intestino delgado tienen incorporados en su estructura proteínas transportadoras encargadas de la absorción y la reabsorción de nutrientes, permitiendo el ingreso de sodio a favor del gradiente electroquímico, entre el exterior y el interior de la célula y para transportar la glucosa en contra de un gradiente a este nivel. Con respecto al texto, señale la respuesta incorrecta respecto a la membrana plasmática.', options: ['a) La glucosa ingresa a la célula por transporte pasivo y sodio por transporte activo.', 'b) A través del transportador acoplado Na-Glu, el sodio ingresa por transporte pasivo.', 'c) El transporte del Na+ mencionado en el texto, es diferente cuando usa la bomba de Na+-K.'], answer: 'a) La glucosa ingresa a la célula por transporte pasivo y sodio por transporte activo.', explanation: 'La glucosa entra acoplada al sodio (transporte activo secundario / cotransporte), no por transporte pasivo.<br>El sodio sí entra a favor de su gradiente (pasivo).', multi: 'OFF', maxSelect: 1 },
+{ question: 'El espermatozoide es un gameto masculino encargado de fecundar al óvulo. Presenta la siguiente estructura: un núcleo, un cuello y un flagelo, este último permite la movilización del gameto hacia el óvulo, además presenta muy pocos organelos y unos de los cuales es muy abundante. Teniendo en cuenta que el tiempo que tarda en llegar el espermatozoide al óvulo es aproximadamente de 30 min a 72 h. ¿Qué tipo de organela es el más abundante en estas células?', options: ['a) Aparato de Golgi', 'b) Mitocondrias', 'c) Núcleo', 'd) El ribosoma'], answer: 'b) Mitocondrias', explanation: 'El espermatozoide necesita mucha energía para el movimiento del flagelo durante un tiempo prolongado; por eso las mitocondrias son muy abundantes en la pieza intermedia.', multi: 'OFF', maxSelect: 1 },
+{ question: 'Durante una práctica de laboratorio, se observa una célula eucariota. ¿Cuáles serán las organelas observadas?', options: ['a) Ribosoma, nucléolo, vesículas de secreción.', 'b) Aparato de Golgi, mitocondria, vacuola.', 'c) Carioplasma, lisosoma, gránulos de cromatina.', 'd) Cromosomas, carioplasma, núcleo.'], answer: 'a) Ribosoma, nucléolo, vesículas de secreción.', explanation: 'Las opciones a y b contienen organelos típicos de células eucariotas.<br>Las opciones c y d incluyen estructuras que no son organelos propiamente dichos (carioplasma, cromosomas visibles solo en división).', multi: 'OFF', maxSelect: 1 },
+{ question: 'Las células de Leydig, son células localizadas en los testículos y su función es producir testosterona. Si se manipula estas células de forma experimental, se observa una disminución en la producción de testosterona. ¿Qué estructura celular fue afectada con la manipulación?', options: ['a) Mitocondrias', 'b) Retículo endoplasmático liso', 'c) Retículo endoplasmático rugoso', 'd) Ribosomas'], answer: 'b) Retículo endoplasmático liso', explanation: 'El REL es el principal sitio de síntesis de hormonas esteroides (como la testosterona).', multi: 'OFF', maxSelect: 1 },
+{ question: 'Robert Hooke en 1665 estudió un pedazo de corcho y observó cavidades poliédricas, a las que denominó:', options: ['a) Núcleo', 'b) Celdas', 'c) Nucleoplasma', 'd) Citoplasma'], answer: 'b) Celdas', explanation: 'Hooke observó las cavidades del corcho y las llamó “cells” (celdas o celdillas).', multi: 'OFF', maxSelect: 1 },
+{ question: 'Los cloroplastos están formados por dos membranas, interna y externa. El espacio entre ambas membranas se denomina espacio intermembranoso, que se encuentra lleno de fluido. La región acuosa encerrada por la membrana interna se denomina estroma. En el estroma encontramos:', options: ['a) Vacuolas', 'b) Peroxisomas', 'c) ADN circular', 'd) Aparato de Golgi'], answer: 'c) ADN circular', explanation: 'En el estroma se encuentra el ADN circular propio del cloroplasto, ribosomas 70S y enzimas.', multi: 'OFF', maxSelect: 1 },
+{ question: 'Complete: La _______________ confina el material genético dentro de la célula dando lugar al____________ que es la región distintiva entre las células eucariotas.', options: ['a) Carioteca – núcleo', 'b) Cromatina – núcleo', 'c) Carioteca – nucleolo', 'd) Cromatina – nucleoplasma'], answer: 'a) Carioteca – núcleo', explanation: 'La carioteca (envoltura nuclear) delimita el material genético y forma el núcleo, característica de las eucariotas.', multi: 'OFF', maxSelect: 1 },
+{ question: 'De acuerdo a las funciones que cumplen las células. Dentro de las funciones de transporte, el pasivo se clasifica en:', options: ['a) Bomba de Na y K, Endocitosis y exocitosis', 'b) Difusión simple y facilitada', 'c) Solo exocitosis', 'd) Pinocitosis y fagocitosis'], answer: 'b) Difusión simple y facilitada', explanation: 'El transporte pasivo no requiere energía y se divide en difusión simple y difusión facilitada (por canales o transportadores).', multi: 'OFF', maxSelect: 1 },
+{ question: '¿Quién fue el primero en observar y nombrar las células?', options: ['a) Robert Brown', 'b) Anton van Leeuwenhoek', 'c) Robert Hooke', 'd) Matthias Schleiden'], answer: 'c) Robert Hooke', explanation: 'Fue el primero en observar y nombrar las células (1665).', multi: 'OFF', maxSelect: 1 },
+{ question: '¿Cuál de los siguientes científicos propuso la teoría celular?', options: ['a) Robert Hooke y Anton van Leeuwenhoek', 'b) Matthias Schleiden y Theodor Schwann', 'c) Robert Brown y Rudolf Virchow', 'd) Louis Pasteur y Robert Koch'], answer: 'b) Matthias Schleiden y Theodor Schwann', explanation: 'Ellos formularon la teoría celular (plantas y animales están formados por células).', multi: 'OFF', maxSelect: 1 },
+{ question: '¿Cuál de los siguientes postulados NO forma parte de la teoría celular?', options: ['a) Todos los organismos vivos están compuestos por células.', 'b) Las células son las unidades básicas de estructura y función en los organismos vivos.', 'c) Todas las células provienen de células preexistentes.', 'd) Todas las células tienen la misma forma y tamaño.'], answer: 'd) Todas las células tienen la misma forma y tamaño.', explanation: 'Este no es un postulado de la teoría celular; las células varían enormemente en forma y tamaño.', multi: 'OFF', maxSelect: 1 },
+{ question: '¿Cuál es la principal diferencia entre células procariotas y eucariotas?', options: ['a) Las células procariotas son más grandes que las eucariotas.', 'b) Las células procariotas tienen un núcleo definido, mientras que las eucariotas no.', 'c) Las células eucariotas tienen orgánulos membranosos, mientras que las procariotas no.', 'd) Las células eucariotas son más simples que las procariotas.'], answer: 'c) Las células eucariotas tienen orgánulos membranosos, mientras que las procariotas no.', explanation: 'Ésa es la diferencia estructural fundamental.', multi: 'OFF', maxSelect: 1 },
+{ question: '¿Qué tipo de célula produce su propio alimento a través de la fotosíntesis?', options: ['a) Célula heterótrofa', 'b) Célula autótrofa', 'c) Célula procariota', 'd) Célula animal'], answer: 'b) Célula autótrofa', explanation: 'Las autótrofas sintetizan su propio alimento (fotosíntesis o quimiosíntesis).', multi: 'OFF', maxSelect: 1 },
+{ question: '¿Cuál de las siguientes estructuras NO es parte de la envoltura celular?', options: ['a) Pared celular', 'b) Membrana plasmática', 'c) Glucocálix', 'd) Citoesqueleto'], answer: 'd) Citoesqueleto', explanation: 'El citoesqueleto está en el citoplasma; la envoltura celular incluye membrana plasmática, pared (si existe) y glucocálix.', multi: 'OFF', maxSelect: 1 },
+{ question: '¿Cuál es la función principal de la pared celular en las células vegetales?', options: ['a) Producir energía', 'b) Almacenar agua', 'c) Brindar soporte y protección', 'd) Transportar sustancias'], answer: 'c) Brindar soporte y protección', explanation: 'La pared celular confiere rigidez, forma y protección mecánica.', multi: 'OFF', maxSelect: 1 },
+{ question: '¿Cuál es el modelo que describe la estructura de la membrana celular?', options: ['a) Modelo de sándwich', 'b) Modelo de bicapa lipídica', 'c) Modelo de mosaico fluido', 'd) Modelo de transporte activo'], answer: 'c) Modelo de mosaico fluido', explanation: 'Es el modelo actual que describe la membrana como una bicapa fluida con proteínas embebidas.', multi: 'OFF', maxSelect: 1 },
+{ question: '¿Cuál de los siguientes procesos de transporte a través de la membrana celular requiere energía?', options: ['a) Difusión simple', 'b) Difusión facilitada', 'c) Ósmosis', 'd) Bomba de sodio-potasio'], answer: 'd) Bomba de sodio-potasio', explanation: 'Es un transporte activo primario que consume ATP.', multi: 'OFF', maxSelect: 1 },
+{ question: '¿Cuál es el componente fluido del citoplasma que contiene agua, iones y moléculas orgánicas?', options: ['a) Citoesqueleto', 'b) Citosol', 'c) Sistema de endomembranas', 'd) Núcleo'], answer: 'b) Citosol', explanation: 'Es la parte fluida del citoplasma (sin organelos).', multi: 'OFF', maxSelect: 1 },
+{ question: '¿Cuál de los siguientes orgánulos NO forma parte del sistema de endomembranas?', options: ['a) Retículo endoplasmático liso', 'b) Retículo endoplasmático rugoso', 'c) Aparato de Golgi', 'd) Mitocondria'], answer: 'd) Mitocondria', explanation: 'Las mitocondrias no forman parte del sistema de endomembranas (RE, Golgi, lisosomas, endosomas, etc.).', multi: 'OFF', maxSelect: 1 },
+{ question: '¿Cuál es la función principal de las mitocondrias?', options: ['a) Realizar la fotosíntesis', 'b) Producir energía a través de la respiración celular.', 'c) Sintetizar proteínas', 'd) Almacenar agua'], answer: 'b) Producir energía a través de la respiración celular.', explanation: 'Las mitocondrias realizan la oxidación de nutrientes y producen ATP.', multi: 'OFF', maxSelect: 1 },
+{ question: '¿Cuál de los siguientes orgánulos está involucrado en la digestión celular?', options: ['a) Lisosoma', 'b) Peroxisoma', 'c) Vacuola', 'd) Cloroplasto'], answer: 'a) Lisosoma', explanation: 'Contienen hidrolasas ácidas que digieren material celular o extracelular.', multi: 'OFF', maxSelect: 1 },
+{ question: '¿Cuál es la función de los ribosomas?', options: ['a) Sintetizar lípidos', 'b) Producir energía', 'c) Sintetizar proteínas', 'd) Almacenar información genética'], answer: 'c) Sintetizar proteínas', explanation: 'Los ribosomas traducen el ARNm en proteínas.', multi: 'OFF', maxSelect: 1 },
+{ question: '¿Cuál de los siguientes organelos NO está presente en las células animales?', options: ['a) Centriolos', 'b) Cloroplastos', 'c) Mitocondrias', 'd) Lisosomas'], answer: 'b) Cloroplastos', explanation: 'Los cloroplastos son exclusivos de células vegetales (y algunas algas).', multi: 'OFF', maxSelect: 1 },
+{ question: '¿Cuál es la estructura del núcleo que regula la entrada y salida de materiales?', options: ['a) Nucleolo', 'b) Carioplasma', 'c) Cromatina', 'd) Envoltura nuclear'], answer: 'd) Envoltura nuclear', explanation: 'La carioteca (con poros nucleares) controla el tráfico de moléculas entre núcleo y citoplasma.', multi: 'OFF', maxSelect: 1 },
+{ question: '¿Cuál es la función del nucléolo?', options: ['a) Sintetizar proteínas', 'b) Ensamblar las subunidades de los ribosomas', 'c) Almacenar información genética', 'd) Producir energía'], answer: 'b) Ensamblar las subunidades de los ribosomas', explanation: 'En el nucléolo se transcribe el ARNr y se ensamblan las subunidades ribosomales.', multi: 'OFF', maxSelect: 1 },
+{ question: '¿Cuál es la unidad fundamental de la cromatina?', options: ['a) Nucleosoma', 'b) Cromosoma', 'c) Gen', 'd) ADN'], answer: 'a) Nucleosoma', explanation: 'Es la unidad básica de empaquetamiento del ADN (octámero de histonas + ADN enrollado).', multi: 'OFF', maxSelect: 1 },
+{ question: '¿Cuál es la teoría que explica el origen de las mitocondrias y los cloroplastos?', options: ['a) Teoría celular', 'b) Teoría endosimbiótica', 'c) Teoría de la evolución', 'd) Teoría de la generación espontánea'], answer: 'b) Teoría endosimbiótica', explanation: 'Explica el origen de mitocondrias y cloroplastos a partir de bacterias endosimbiontes.', multi: 'OFF', maxSelect: 1 }
+        ];
+
+        // Práctica 20 preguntas
+const quizDataExtra = [
+           { question: '¿Cuál de los siguientes tipos de células eucariotas posee una pared celular de celulosa y cloroplastos?', options: ['Célula animal', 'Célula vegetal', 'Célula fúngica', 'Célula protista'], answer: 'Célula vegetal', explanation: 'Las células vegetales se caracterizan por tener una pared celular de celulosa que les brinda soporte y protección, y cloroplastos que llevan a cabo la fotosíntesis. Las células animales carecen de pared celular y cloroplastos. Las células fúngicas tienen una pared celular de quitina, y las células protistas son un grupo diverso que puede tener o no pared celular y cloroplastos, dependiendo del tipo de protista.', multi: 'OFF', maxSelect: 1 },
+            { question: '¿Cuál de las siguientes funciones NO está relacionada con la membrana celular?', options: ['Transporte de sustancias', 'Comunicación celular', 'Reconocimiento celular', 'Síntesis de proteínas'], answer: 'Síntesis de proteínas', explanation: 'La membrana celular cumple diversas funciones importantes, como el transporte de sustancias, la comunicación celular y el reconocimiento celular. Sin embargo, la síntesis de proteínas ocurre en los ribosomas, que pueden estar libres en el citoplasma o asociados al retículo endoplasmático rugoso, pero no en la membrana celular.', multi: 'OFF', maxSelect: 1 },
+            { question: '¿Qué son las inclusiones citoplasmáticas?', options: ['Estructuras permanentes que almacenan información genética.', 'Estructuras temporales que almacenan sustancias de reserva o productos de desecho.', 'Orgánulos membranosos que producen energía.', 'Componentes del citoesqueleto que brindan soporte a la célula.'], answer: 'Estructuras temporales que almacenan sustancias de reserva o productos de desecho.', explanation: 'Las inclusiones citoplasmáticas son estructuras temporales presentes en el citoplasma de algunas células. Pueden almacenar sustancias de reserva, como glucógeno o lípidos, o productos de desecho, como cristales o pigmentos. No son orgánulos membranosos ni estructuras permanentes, y su presencia y contenido pueden variar dependiendo del tipo de célula y sus necesidades.', multi: 'OFF', maxSelect: 1 },
+            { question: '¿Cuál es la función del retículo endoplasmático liso además de la síntesis de lípidos?', options: ['Sintetizar proteínas', 'Desintoxicar sustancias nocivas', 'Almacenar agua', 'Realizar la fotosíntesis'], answer: 'Desintoxicar sustancias nocivas', explanation: 'El retículo endoplasmático liso (REL) tiene varias funciones además de la síntesis de lípidos. Una de ellas es la desintoxicación de sustancias nocivas, como drogas o alcohol. El REL contiene enzimas que modifican estas sustancias, haciéndolas más solubles en agua y facilitando su eliminación del cuerpo.', multi: 'OFF', maxSelect: 1 },
+            { question: '¿Cuál es el proceso de muerte celular programada que es esencial para el desarrollo y la homeostasis?', options: ['Necrosis', 'Apoptosis', 'Autofagia', 'Mitosis'], answer: 'Apoptosis', explanation: 'La apoptosis es un proceso de muerte celular programada que es esencial para el desarrollo y la homeostasis (mantenimiento del equilibrio interno) de los organismos. Durante la apoptosis, la célula se autodestruye de manera controlada, sin causar daño a las células vecinas. Este proceso es importante para eliminar células dañadas, envejecidas o que ya no son necesarias. La necrosis es un tipo de muerte celular accidental causada por daño o lesión. La autofagia es un proceso de degradación de componentes celulares que puede contribuir a la supervivencia celular o a la muerte celular programada.', multi: 'OFF', maxSelect: 1 },
+            { question: '¿Cuál es la forma de cromatina menos condensada y activa en la transcripción de genes?', options: ['Eucromatina', 'Heterocromatina', 'Cromosoma', 'Nucleosoma'], answer: 'Eucromatina', explanation: 'La eucromatina es la forma menos condensada y activa en la transcripción de genes, lo que significa que los genes están accesibles para la maquinaria de transcripción y pueden ser expresados.', multi: 'OFF', maxSelect: 1 },
+            { question: '¿Cuál es la etapa del ciclo celular en la que ocurre la división celular?', options: ['Interfase', 'Mitosis', 'Meiosis', 'Apoptosis'], answer: 'Mitosis', explanation: 'El ciclo celular es una serie de eventos que ocurren en una célula desde su formación hasta su división en dos células hijas. Se divide en dos fases principales: la interfase y la fase mitótica (M). Durante la interfase, la célula crece, duplica su ADN y se prepara para la división. La fase mitótica incluye la mitosis (división del núcleo) y la citocinesis (división del citoplasma), que resultan en la formación de dos células hijas idénticas a la célula madre. La meiosis es un tipo especial de división celular que produce gametos (células sexuales) con la mitad del número de cromosomas. La apoptosis es un proceso de muerte celular programada.', multi: 'OFF', maxSelect: 1 },
+            { question: '¿Cuál es el tipo especial de división celular que produce gametos con la mitad del número de cromosomas?', options: ['Mitosis', 'Meiosis', 'Fisión binaria', 'Gemació'], answer: 'Meiosis', explanation: 'La meiosis es un tipo especial de división celular que ocurre en las células germinales (células que dan origen a los gametos) y produce gametos con la mitad del número de cromosomas de la célula madre. Esto es importante para mantener el número de cromosomas constante de generación en generación durante la reproducción sexual. La mitosis es un proceso de división celular que produce dos células hijas idénticas a la célula madre. La fisión binaria es un tipo de reproducción asexual en procariotas. La gemación es otro tipo de reproducción asexual en algunos organismos unicelulares y multicelulares.', multi: 'OFF', maxSelect: 1 },
+            { question: '¿Cuál es el proceso por el cual las células se especializan en diferentes tipos celulares con funciones específicas?', options: ['Diferenciación celular', 'Comunicación celular', 'Muerte celular', 'Ciclo celular'], answer: 'Diferenciación celular', explanation: 'La diferenciación celular es el proceso por el cual las células se especializan en diferentes tipos celulares con funciones específicas. Durante el desarrollo embrionario, las células madre se dividen y se diferencian en una variedad de células especializadas, como células musculares, células nerviosas, células sanguíneas, etc.', multi: 'OFF', maxSelect: 1 },
+            { question: '¿Cuál de los siguientes mecanismos NO es utilizado por las células para comunicarse entre sí?', options: ['Señales químicas', 'Señales eléctricas', 'Señales magnéticas', 'Contacto directo entre células'], answer: 'Señales magnéticas', explanation: 'Las células utilizan diversos mecanismos para comunicarse entre sí, como señales químicas (hormonas, neurotransmisores), señales eléctricas (impulsos nerviosos) y contacto directo entre células (uniones gap). Sin embargo, las señales magnéticas no son un mecanismo común de comunicación celular.', multi: 'OFF', maxSelect: 1 },
+            { question: '¿Qué función cumplen las mitocondrias?', options: ['Almacenan agua y desechos', 'Aporte energético', 'Actúan en la digestión celular', 'Participan en el proceso de fotosíntesis'], answer: 'Aporte energético', explanation: 'Las mitocondrias son orgánulos celulares encargados de producir la mayor parte de la energía necesaria para la actividad celular a través de un proceso llamado respiración celular.', multi: 'OFF', maxSelect: 1 },
+            { question: '¿Qué función cumplen los cloroplastos?', options: ['Almacenan agua y desechos', 'Aporte energético', 'Actúan en la digestión celular', 'Participan en el proceso de fotosíntesis'], answer: 'Participan en el proceso de fotosíntesis', explanation: 'Los cloroplastos son orgánulos propios de las células vegetales que contienen clorofila y son responsables de llevar a cabo la fotosíntesis, el proceso mediante el cual las plantas convierten la luz solar en energía química.', multi: 'OFF', maxSelect: 1 },
+            { question: '¿Qué función cumplen los lisosomas?', options: ['Almacenan agua y desechos', 'Aporte energético', 'Actúan en la digestión celular', 'Participan en el proceso de fotosíntesis'], answer: 'Actúan en la digestión celular', explanation: 'Los lisosomas son orgánulos que contienen enzimas digestivas encargadas de degradar materiales celulares no deseados, como orgánulos dañados o sustancias extrañas.', multi: 'OFF', maxSelect: 1 },
+            { question: '¿Qué función cumplen las vacuolas?', options: ['Almacenan agua y desechos', 'Aporte energético', 'Actúan en la digestión celular', 'Participan en el proceso de fotosíntesis'], answer: 'Almacenan agua y desechos', explanation: 'Las vacuolas son orgánulos que almacenan diversas sustancias, como agua, nutrientes, y desechos, y desempeñan un papel importante en la regulación del contenido celular y la homeostasis.', multi: 'OFF', maxSelect: 1 },
+            { question: 'De acuerdo con la nutrición que tienen las células, éstas se clasifican en:', options: ['Autótrofas y heterótrofas', 'Procariotas y eucariotas', 'Simples y complejas', 'Complejas'], answer: 'Autótrofas y heterótrofas', explanation: 'Las células se clasifican en autótrofas, que pueden sintetizar su propio alimento a partir de materia inorgánica, como las plantas, y heterótrofas, que dependen de fuentes externas para obtener su alimento, como los animales.', multi: 'OFF', maxSelect: 1 },
+            { question: '¿Quién fue el primer científico en observar una célula?', options: ['Robert Hook', 'Stephen Hawking', 'Charles Darwin', 'Alexander Oparin'], answer: 'Robert Hook', explanation: 'Robert Hooke fue un científico inglés que en 1665 observó células por primera vez en muestras de corcho utilizando un microscopio que él mismo diseñó, y acuñó el término "célula" para describir las estructuras que observaba.', multi: 'OFF', maxSelect: 1 },
+            { question: 'De acuerdo a las funciones que cumplen las células. Dentro de las funciones de transporte, el pasivo se clasifica en:', options: ['Bomba de Na  y K, Endocitosis y exocitosis', 'Difusión simple y facilitada', 'Glucocálix y citoplasma'], answer: 'Bomba de Na  y K, Endocitosis y exocitosis', explanation: 'El transporte pasivo en las células se refiere al movimiento de moléculas a través de la membrana celular sin requerir energía adicional. Se clasifica principalmente en dos tipos: difusión simple, donde las moléculas se mueven a favor de su gradiente de concentración, y difusión facilitada, donde las moléculas se mueven a través de proteínas transportadoras específicas en la membrana celular. Las otras opciones mencionadas (bomba de Na y K, endocitosis y exocitosis, glicocálix y citoplasma) no están relacionadas con el transporte pasivo, sino que abarcan otros procesos celulares.', multi: 'OFF', maxSelect: 1 },
+            { question: 'Es una organela que en la célula vegetal cumple las funciones de almacenamiento de productos de desecho, almacenamiento de agua, almacenamiento de moléculas pequeñas, mantenimiento de la presión hidrostática interna, mantenimiento del pH celular interno.', options: ['El cloroplasto', 'La vacuola', 'Los casquetes polares', 'El peroxisoma'], answer: 'La vacuola', explanation: 'La vacuola es el orgánulo que cumple con las funciones mencionadas en la célula vegetal. Se encarga del almacenamiento de productos de desecho, agua y moléculas pequeñas, así como de mantener la presión hidrostática interna y el pH celular.', multi: 'OFF', maxSelect: 1 },
+            { question: 'En la bomba de sodio y potasio que garantiza el estado polarizado de las neuronas del cerebro humano se cumple:', options: ['La salida de potasio.', 'Que no gasta ATP.', 'El ingreso de potasio y la salida de sodio.', 'Que va a favor de la difusión.'], answer: 'El ingreso de potasio y la salida de sodio.', explanation: 'En la bomba de sodio y potasio que garantiza el estado polarizado de las neuronas del cerebro humano, se lleva a cabo el ingreso de potasio a la célula y la salida de sodio de la célula, manteniendo así la polarización necesaria para la transmisión del impulso nervioso.', multi: 'OFF', maxSelect: 1 },
+            { question: 'Al agregar lugol a una muestra de tejido vegetal, Camilo se da cuenta que todas las células se van tiñendo de una tonalidad anaranjada. ¿Si Camilo añadió una gota de lugol solo en un lado de la muestra, ¿cómo se explica la coloración de toda la muestra?', options: ['Por la presencia de la pared celular', 'Porque el lugal pasó por los plasmodesmos', 'Por la existencia de cribas en la pared', 'Porque las células carecen de pared'], answer: 'Porque las células carecen de pared', explanation: 'La coloración de toda la muestra se explica porque el Lugol, al ser una solución que contiene yodo, puede atravesar los plasmodesmos, estructuras que conectan células vegetales vecinas y permiten el paso de pequeñas moléculas entre ellas.', multi: 'OFF', maxSelect: 1 },
+        ];
+
+        // EVALUACIÓN 16 preguntas
+const quizDataEvaluacion = [
+
+
+            { question: 'En 1831, Robert Brown estudió la epidermis de una orquídea, en la que pudo observar una parte central de las celdillas. ¿A esto lo llamó?', options: ['OP1', 'OP2', 'OP3', 'OP4'], answer: 'OP', explanation: 'Explicación1.', multi: 'OFF', maxSelect: 1 },
+            { question: 'Pregunta2', options: ['OP1', 'OP2', 'OP3', 'OP4'], answer: ['OP2', 'OP4'], explanation: 'Explicación2.', multi: 'ON', maxSelect: 2 },
+            { question: 'Pregunta3', options: ['OP1', 'OP2', 'OP3', 'OP4'], answer: 'OP', explanation: 'Explicación3.', multi: 'OFF', maxSelect: 1 },
+            { question: 'Pregunta4', options: ['OP1', 'OP2', 'OP3', 'OP4'], answer: 'OP', explanation: 'Explicación4.', multi: 'OFF', maxSelect: 1 },
+            { question: 'Pregunta5', options: ['OP1', 'OP2', 'OP3', 'OP4'], answer: 'OP', explanation: 'Explicación5.', multi: 'OFF', maxSelect: 1 },
+            { question: 'Pregunta6', options: ['OP1', 'OP2', 'OP3', 'OP4'], answer: 'OP', explanation: 'Explicación6.', multi: 'OFF', maxSelect: 1 },
+            { question: 'Pregunta7', options: ['OP1', 'OP2', 'OP3', 'OP4'], answer: 'OP', explanation: 'Explicación7.', multi: 'OFF', maxSelect: 1 },
+            { question: 'Pregunta8', options: ['OP1', 'OP2', 'OP3', 'OP4'], answer: 'OP', explanation: 'Explicación8.', multi: 'OFF', maxSelect: 1 },
+            { question: 'Pregunta9', options: ['OP1', 'OP2', 'OP3', 'OP4'], answer: 'OP', explanation: 'Explicación9.', multi: 'OFF', maxSelect: 1 },
+            { question: 'Pregunta10', options: ['OP1', 'OP2', 'OP3', 'OP4'], answer: 'OP', explanation: 'Explicación10.', multi: 'OFF', maxSelect: 1 },
+            { question: 'Pregunta11', options: ['OP1', 'OP2', 'OP3', 'OP4'], answer: 'OP', explanation: 'Explicación11.', multi: 'OFF', maxSelect: 1 },
+            { question: 'Pregunta12', options: ['OP1', 'OP2', 'OP3', 'OP4'], answer: 'OP', explanation: 'Explicación12.', multi: 'OFF', maxSelect: 1 },
+            { question: 'Pregunta13', options: ['OP1', 'OP2', 'OP3', 'OP4'], answer: 'OP', explanation: 'Explicación13.', multi: 'OFF', maxSelect: 1 },
+            { question: 'Pregunta14', options: ['OP1', 'OP2', 'OP3', 'OP4'], answer: 'OP', explanation: 'Explicación14.', multi: 'OFF', maxSelect: 1 },
+            { question: 'Pregunta15', options: ['OP1', 'OP2', 'OP3', 'OP4'], answer: 'OP', explanation: 'Explicación15.', multi: 'OFF', maxSelect: 1 },
+            { question: 'Pregunta16', options: ['OP1', 'OP2', 'OP3', 'OP4'], answer: 'OP', explanation: 'Explicación16.', multi: 'OFF', maxSelect: 1 },
+        ];
+
+        // ========== CONFIGURACIÓN DEL TEMPORIZADOR DE EVALUACIÓN ==========
+        const EVAL_TIMER_SECONDS = 960; // 16 minutos
+
+        const EVAL_TIMER_PHASES = [
+            { minSeconds: 480, colorClass: 'text-emerald-600 bg-emerald-50 border-emerald-300' },
+            { minSeconds: 60,  colorClass: 'text-amber-600 bg-amber-50 border-amber-300' },
+            { minSeconds: 0,   colorClass: 'text-red-600 bg-red-50 border-red-300' }
+        ];
+        // ==================================================================
+
+        let state = {
+            currentMode: 'deber',
+            view: 'quiz_home',
+            studentName: '',
+            studentEmail: '',
+            activeQuestions: [],
+            currentQuestion: 0,
+            score: 0,
+            selectedAnswer: null,
+            isAnswerCorrect: null,
+            emailStatus: null,
+            emailAnalysis: null,
+            emailAnalysisMsg: '',
+            timeLeft: 0
+        };
+
+        let timerInterval = null;
+
+        const disposableDomains = [
+            'tempmail.com','temp-mail.org','guerrillamail.com','10minutemail.com','mailinator.com',
+            'yopmail.com','throwawaymail.com','fakeinbox.com','trashmail.com','getnada.com',
+            'maildrop.cc','dispostable.com','sharklasers.com','guerrillamailblock.com'
+        ];
+        const trustedProviders = [
+            'gmail.com','googlemail.com','hotmail.com','hotmail.es','hotmail.co.uk','outlook.com',
+            'outlook.es','live.com','msn.com','yahoo.com','yahoo.es','icloud.com','me.com',
+            'protonmail.com','proton.me','aol.com','zoho.com','gmx.com','mail.com'
+        ];
+
+        function isValidEmailFormat(email) {
+            const re = /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)+$/;
+            return re.test(email) && email.length <= 254 && !email.includes('..') && !email.startsWith('.') && !email.endsWith('.');
+        }
+
+        function analyzeEmail(email) {
+            const lower = email.toLowerCase().trim();
+            if (!lower) return { valid: false, msg: 'Escribe un correo electrónico.' };
+            if (!isValidEmailFormat(lower)) return { valid: false, msg: 'Formato inválido. Revisa que tenga @ y un dominio correcto.' };
+            const domain = lower.split('@')[1];
+            if (!domain || domain.length < 3) return { valid: false, msg: 'Dominio incompleto o inválido.' };
+            if (disposableDomains.some(d => domain === d || domain.endsWith('.' + d))) {
+                return { valid: false, msg: 'Correo temporal / desechable detectado. Usa un correo real.' };
+            }
+            const isTrusted = trustedProviders.some(p => domain === p);
+            const hasGoodTld = /\.(com|es|net|org|edu|gov|mx|ar|co|uk|de|fr|it|pt|br|cl)$/i.test(domain);
+            if (!hasGoodTld && !isTrusted) {
+                return { valid: false, msg: 'Dominio poco común o sospechoso. Usa Gmail, Hotmail/Outlook, Yahoo, etc.' };
+            }
+            let analysisText = '';
+            if (domain.includes('hotmail') || domain.includes('outlook') || domain.includes('live.com') || domain.includes('msn.com')) {
+                analysisText = 'Análisis: proveedor Microsoft (Hotmail/Outlook) detectado · formato correcto · dominio legítimo';
+            } else if (domain.includes('gmail') || domain.includes('googlemail')) {
+                analysisText = 'Análisis: proveedor Google (Gmail) detectado · formato correcto · dominio legítimo';
+            } else if (isTrusted) {
+                analysisText = 'Análisis: proveedor conocido · formato correcto · dominio legítimo';
+            } else {
+                analysisText = 'Análisis: formato válido · dominio con TLD estándar · no se detectaron patrones de correo temporal';
+            }
+            return { valid: true, msg: analysisText };
+        }
+
+        function showSection(section, btn) {
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            stopTimer();
+            const app = document.getElementById('app');
+            if (section === 'pdf') {
+                app.innerHTML = `<div class="animate-fade-in"><h2 class="text-xl font-bold mb-4">📄 Pizarra Virtual</h2><div class="iframe-container"><iframe src="${DRIVE_PDF_URL}" width="100%" height="100%" allow="autoplay"></iframe></div></div>`;
+            } else if (section === 'video') {
+                app.innerHTML = `<div class="animate-fade-in"><h2 class="text-xl font-bold mb-4">🎥 Video Clase</h2><div class="iframe-container"><iframe src="${DRIVE_VIDEO_URL}" width="100%" height="100%" allow="autoplay"></iframe></div></div>`;
+            }
+        }
+
+        function prepQuiz(mode, btn) {
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            stopTimer();
+            state = {
+                currentMode: mode,
+                view: 'quiz_home',
+                studentName: '',
+                studentEmail: '',
+                activeQuestions: [],
+                currentQuestion: 0,
+                score: 0,
+                selectedAnswer: null,
+                isAnswerCorrect: null,
+                emailStatus: null,
+                emailAnalysis: null,
+                emailAnalysisMsg: '',
+                timeLeft: 0
+            };
+            render();
+        }
+
+        function startQuiz() {
+            if (state.currentMode === 'deber') {
+                state.activeQuestions = [...quizData];
+            } else if (state.currentMode === 'evaluacion') {
+                state.activeQuestions = [...quizData]
+                    .sort(() => 0.5 - Math.random())
+                    .slice(0, 10);
+            } else if (state.currentMode === 'extra') {
+                state.activeQuestions = [...quizDataExtra];
+            } else if (state.currentMode === 'evaluacion_final') {
+                state.activeQuestions = [...quizDataEvaluacion];
+            }
+            state.view = 'name_input';
+            state.emailAnalysis = null;
+            state.emailAnalysisMsg = '';
+            render();
+        }
+
+        function onEmailInput() {
+            const e = document.getElementById('email-in');
+            if (!e) return;
+            const val = e.value.trim();
+            if (val.length < 5) {
+                state.emailAnalysis = null;
+                state.emailAnalysisMsg = '';
+                updateEmailUI();
+                return;
+            }
+            state.emailAnalysis = 'checking';
+            state.emailAnalysisMsg = 'Analizando correo…';
+            updateEmailUI();
+            clearTimeout(window._emailCheckTimer);
+            window._emailCheckTimer = setTimeout(() => {
+                const result = analyzeEmail(val);
+                state.emailAnalysis = result.valid ? 'valid' : 'invalid';
+                state.emailAnalysisMsg = result.msg;
+                updateEmailUI();
+            }, 600);
+        }
+
+        function updateEmailUI() {
+            const feedback = document.getElementById('email-feedback');
+            const analysis = document.getElementById('email-analysis');
+            const input = document.getElementById('email-in');
+            if (!feedback || !analysis || !input) return;
+            if (state.emailAnalysis === 'checking') {
+                feedback.innerHTML = `<span class="text-slate-500 text-sm flex items-center gap-2"><span class="dot-pulse">●</span> Verificando…</span>`;
+                analysis.innerHTML = `<p class="text-xs text-slate-400 mt-1">${state.emailAnalysisMsg}</p>`;
+                input.classList.remove('border-red-400', 'border-emerald-400');
+                input.classList.add('border-slate-300');
+            } else if (state.emailAnalysis === 'invalid') {
+                feedback.innerHTML = `<span class="text-red-600 text-sm font-semibold">✗ Correo no válido o inexistente</span>`;
+                analysis.innerHTML = `<p class="text-xs text-red-500/80 mt-1">${state.emailAnalysisMsg}</p>`;
+                input.classList.remove('border-emerald-400', 'border-slate-300');
+                input.classList.add('border-red-400');
+            } else if (state.emailAnalysis === 'valid') {
+                feedback.innerHTML = `<span class="text-emerald-600 text-sm font-semibold">✓ Correo aceptado</span>`;
+                analysis.innerHTML = `<p class="text-xs text-emerald-600/80 mt-1">${state.emailAnalysisMsg}</p>`;
+                input.classList.remove('border-red-400', 'border-slate-300');
+                input.classList.add('border-emerald-400');
+            } else {
+                feedback.innerHTML = '';
+                analysis.innerHTML = '';
+                input.classList.remove('border-red-400', 'border-emerald-400');
+                input.classList.add('border-slate-300');
+            }
+        }
+
+        function validaDatos() {
+            const n = document.getElementById('name-in').value.trim();
+            const e = document.getElementById('email-in').value.trim();
+            if (n.length <= 2) {
+                alert("Ingresa nombre completo (mínimo 3 caracteres).");
+                return;
+            }
+            const result = analyzeEmail(e);
+            state.emailAnalysis = result.valid ? 'valid' : 'invalid';
+            state.emailAnalysisMsg = result.msg;
+            updateEmailUI();
+            if (!result.valid) return;
+            state.studentName = n;
+            state.studentEmail = e;
+            state.view = 'playing';
+            if (state.currentMode === 'evaluacion_final') {
+                startTimer();
+            }
+            render();
+        }
+
+        function formatTime(seconds) {
+            const m = Math.floor(seconds / 60).toString().padStart(2, '0');
+            const s = (seconds % 60).toString().padStart(2, '0');
+            return `m:{s}`;
+        }
+
+        function getTimerPhaseClass(remaining) {
+            for (const phase of EVAL_TIMER_PHASES) {
+                if (remaining >= phase.minSeconds) {
+                    return phase.colorClass;
+                }
+            }
+            return EVAL_TIMER_PHASES[EVAL_TIMER_PHASES.length - 1].colorClass;
+        }
+
+        function startTimer() {
+            stopTimer();
+            state.timeLeft = EVAL_TIMER_SECONDS;
+            timerInterval = setInterval(() => {
+                state.timeLeft--;
+                if (state.timeLeft <= 0) {
+                    state.timeLeft = 0;
+                    stopTimer();
+                    state.view = 'results';
+                    render();
+                    enviarCorreo();
+                    return;
+                }
+                const timerEl = document.getElementById('eval-timer');
+                if (timerEl) {
+                    timerEl.textContent = formatTime(state.timeLeft);
+                    timerEl.className = `px-3 py-1.5 rounded-xl border-2 font-black text-sm tabular-nums ${getTimerPhaseClass(state.timeLeft)}`;
+                }
+            }, 1000);
+        }
+
+        function stopTimer() {
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+        }
+
+        function isMultiQuestion(q) {
+            return q.multi === 'ON';
+        }
+
+        function arraysEqual(a, b) {
+            if (!Array.isArray(a) || !Array.isArray(b)) return false;
+            if (a.length !== b.length) return false;
+            const sa = [...a].sort();
+            const sb = [...b].sort();
+            return sa.every((v, i) => v === sb[i]);
+        }
+
+        function handleAnswer(idx) {
+            if (state.isAnswerCorrect !== null) return;
+            const currentQ = state.activeQuestions[state.currentQuestion];
+            const option = currentQ.options[idx];
+
+            if (isMultiQuestion(currentQ)) {
+                let selected = Array.isArray(state.selectedAnswer) ? [...state.selectedAnswer] : [];
+                const pos = selected.indexOf(option);
+                if (pos > -1) {
+                    selected.splice(pos, 1);
+                } else {
+                    if (selected.length >= currentQ.maxSelect) return;
+                    selected.push(option);
+                }
+                state.selectedAnswer = selected;
+                render();
+            } else {
+                if (state.selectedAnswer !== null) return;
+                state.selectedAnswer = option;
+                state.isAnswerCorrect = (option === currentQ.answer);
+                if (state.isAnswerCorrect) state.score++;
+                render();
+                if (state.isAnswerCorrect) {
+                    setTimeout(() => nextQuestion(), 1000);
+                }
+            }
+        }
+
+        function checkMultiAnswer() {
+            if (state.isAnswerCorrect !== null) return;
+            const currentQ = state.activeQuestions[state.currentQuestion];
+            if (!isMultiQuestion(currentQ)) return;
+            const selected = Array.isArray(state.selectedAnswer) ? state.selectedAnswer : [];
+            if (selected.length === 0) return;
+            const correctAnswers = Array.isArray(currentQ.answer) ? currentQ.answer : [currentQ.answer];
+            state.isAnswerCorrect = arraysEqual(selected, correctAnswers);
+            if (state.isAnswerCorrect) state.score++;
+            render();
+            if (state.isAnswerCorrect) {
+                setTimeout(() => nextQuestion(), 1000);
+            }
+        }
+
+        function nextQuestion() {
+            if (state.currentQuestion + 1 < state.activeQuestions.length) {
+                state.currentQuestion++;
+                state.selectedAnswer = null;
+                state.isAnswerCorrect = null;
+                render();
+            } else {
+                stopTimer();
+                state.view = 'results';
+                render();
+                enviarCorreo();
+            }
+        }
+
+        function enviarCorreo() {
+            if (!state.studentEmail) return;
+            state.emailStatus = 'sending';
+            render();
+            const scorePerc = Math.round((state.score / state.activeQuestions.length) * 100);
+            const totalQ = state.activeQuestions.length;
+            let imageUrl = '';
+            let mensaje = '';
+            if (scorePerc >= 90) {
+                imageUrl = 'https://img.icons8.com/color/128/medal2.png';
+                mensaje = `¡Excelente trabajo, ${state.studentName}! Obtuviste un resultado sobresaliente.`;
+            } else if (scorePerc >= 70) {
+                imageUrl = 'https://img.icons8.com/color/128/diploma.png';
+                mensaje = `¡Muy bien, ${state.studentName}! Has aprobado con un buen resultado.`;
+            } else if (scorePerc >= 50) {
+                imageUrl = 'https://img.icons8.com/color/128/ok.png';
+                mensaje = `Buen esfuerzo, ${state.studentName}. Sigue practicando para mejorar.`;
+            } else {
+                imageUrl = 'https://img.icons8.com/color/128/error.png';
+                mensaje = `Ánimo, ${state.studentName}. Revisa el material y vuelve a intentarlo.`;
+            }
+            const params = {
+                to_name: state.studentName,
+                to_email: state.studentEmail,
+                score: scorePerc,
+                correct_answers: state.score,
+                total_questions: totalQ,
+                mode_name: state.currentMode.toUpperCase(),
+                image_url: imageUrl,
+                mensaje: mensaje,
+                fecha: new Date().toLocaleDateString('es-ES', {
+                    year: 'numeric', month: 'long', day: 'numeric',
+                    hour: '2-digit', minute: '2-digit'
+                })
+            };
+            emailjs.send("service_dhvsi72", "template_cy74x9h", params)
+                .then(() => {
+                    state.emailStatus = 'success';
+                    render();
+                })
+                .catch((err) => {
+                    console.error('Error EmailJS:', err);
+                    state.emailStatus = 'error';
+                    render();
+                });
+        }
+
+        function render() {
+            const app = document.getElementById('app');
+           
+            let modeTitle = '';
+            let modeDesc = '';
+            if (state.currentMode === 'deber') {
+                modeTitle = '🧪 Deber';
+                modeDesc = 'Resuelve las 30 preguntas del banco en orden.';
+            } else if (state.currentMode === 'evaluacion') {
+                modeTitle = '📝 Repaso';
+                modeDesc = 'Prueba de 10 preguntas seleccionadas al azar.';
+            } else if (state.currentMode === 'extra') {
+                modeTitle = '📚 Práctica';
+                modeDesc = 'Resuelve las 20 preguntas de práctica.';
+            } else if (state.currentMode === 'evaluacion_final') {
+                modeTitle = '📊 Evaluación';
+                modeDesc = 'Resuelve las 16 preguntas de la Evaluación (tiempo límite: 16 min).';
+            }
+           
+            if (state.view === 'quiz_home') {
+                app.innerHTML = `
+                <div class="text-center py-16 animate-fade-in bg-white rounded-[3rem] shadow-xl border">
+                    <h2 class="text-4xl font-black text-slate-800 mb-2">${modeTitle}</h2>
+                    <p class="text-slate-500 mb-8 text-lg">${modeDesc}</p>
+                    <button onclick="startQuiz()" class="bg-emerald-600 text-white px-12 py-5 rounded-2xl font-black text-xl hover:bg-emerald-700 transition-all">
+                        INICIAR
+                    </button>
+                </div>`;
+            }
+
+            if (state.view === 'name_input') {
+                app.innerHTML = `
+                <div class="max-w-md mx-auto bg-white p-10 rounded-[2.5rem] shadow-2xl animate-fade-in">
+                    <h2 class="text-2xl font-black mb-6 text-center">Registro de Estudiante</h2>
+                    <input id="name-in" type="text" placeholder="Nombre y Apellido completo" class="w-full p-4 bg-slate-50 border border-slate-200 rounded-xl mb-4 focus:border-emerald-500 outline-none">
+                   
+                    <div class="relative mb-1">
+                        <input id="email-in" type="email" placeholder="Correo para recibir nota (Gmail, Hotmail…)"
+                               class="w-full p-4 bg-slate-50 border border-slate-300 rounded-xl focus:border-emerald-500 outline-none transition-colors"
+                               oninput="onEmailInput()" onblur="onEmailInput()">
+                    </div>
+                   
+                    <div id="email-feedback" class="min-h-[22px] mb-1"></div>
+                    <div id="email-analysis" class="mb-5"></div>
+                   
+                    <button onclick="validaDatos()" class="w-full bg-slate-900 text-white py-4 rounded-xl font-bold hover:bg-slate-800 transition-all">
+                        ENTRAR AL TEST
+                    </button>
+                    <p class="text-center text-[11px] text-slate-400 mt-4">Se verifica formato y se descartan correos temporales. No se envía nada hasta terminar el test.</p>
+                </div>`;
+                setTimeout(updateEmailUI, 50);
+            }
+
+            if (state.view === 'playing') {
+                const q = state.activeQuestions[state.currentQuestion];
+                const progress = ((state.currentQuestion + 1) / state.activeQuestions.length) * 100;
+                const multi = isMultiQuestion(q);
+                const selected = multi
+                    ? (Array.isArray(state.selectedAnswer) ? state.selectedAnswer : [])
+                    : (state.selectedAnswer ? [state.selectedAnswer] : []);
+
+                const multiHint = multi
+                    ? `<p class="text-sm text-sky-600 font-semibold mb-4">
+                         Selección múltiple · elige q.maxSelectrespuesta{q.maxSelect > 1 ? 's' : ''}
+                         ${selected.length > 0 ? `(${selected.length}/${q.maxSelect})` : ''}
+                       </p>`
+                    : '';
+
+                const timerHtml = (state.currentMode === 'evaluacion_final')
+                    ? `<div id="eval-timer" class="px-3 py-1.5 rounded-xl border-2 font-black text-sm tabular-nums ${getTimerPhaseClass(state.timeLeft)}">
+                           ${formatTime(state.timeLeft)}
+                       </div>`
+                    : '';
+
+                app.innerHTML = `
+                <div class="animate-fade-in">
+                    <div class="flex justify-between items-center mb-6 px-4 gap-4">
+                        <span class="font-black text-emerald-600">${state.currentQuestion + 1} / ${state.activeQuestions.length}</span>
+                        <div class="flex-1 max-w-xs bg-slate-200 h-2 rounded-full overflow-hidden">
+                            <div class="bg-emerald-500 h-full transition-all" style="width:${progress}%"></div>
+                        </div>
+                        ${timerHtml}
+                    </div>
+                    <div class="bg-white p-8 md:p-12 rounded-[2.5rem] shadow-xl border">
+                        <h2 class="text-2xl font-bold text-slate-800 mb-2 leading-tight">${q.question}</h2>
+                        ${multiHint}
+                        <div class="grid gap-3">
+                            ${q.options.map((opt, idx) => {
+                                let style = "border-slate-100 bg-slate-50 hover:border-emerald-200";
+                                const isSelected = selected.includes(opt);
+
+                                if (state.isAnswerCorrect !== null) {
+                                    if (multi) {
+                                        const correctSet = Array.isArray(q.answer) ? q.answer : [q.answer];
+                                        if (correctSet.includes(opt) && isSelected) {
+                                            style = "border-emerald-500 bg-emerald-100 text-emerald-800";
+                                        } else if (isSelected && !correctSet.includes(opt)) {
+                                            style = "border-red-500 bg-red-100 text-red-800";
+                                        } else if (correctSet.includes(opt) && !isSelected) {
+                                            style = "border-emerald-300 bg-emerald-50 text-emerald-700";
+                                        }
+                                    } else {
+                                        if (opt === q.answer) {
+                                            style = "border-emerald-500 bg-emerald-100 text-emerald-800";
+                                        } else if (isSelected) {
+                                            style = "border-red-500 bg-red-100 text-red-800";
+                                        }
+                                    }
+                                } else if (isSelected) {
+                                    if (multi) {
+                                        style = "border-sky-400 bg-sky-100 text-sky-800";
+                                    } else {
+                                        style = "border-emerald-500 bg-emerald-100 text-emerald-800";
+                                    }
+                                }
+
+                                return `<button onclick="handleAnswer(${idx})" 
+                                            class="p-5 text-left border-2 rounded-xl font-bold transition-all ${style}">
+                                            ${opt}
+                                        </button>`;
+                            }).join('')}
+                        </div>
+
+                        ${multi && state.isAnswerCorrect === null ? `
+                            <button onclick="checkMultiAnswer()" 
+                                class="mt-6 w-full py-4 rounded-xl font-bold transition-all
+                                ${selected.length === q.maxSelect 
+                                    ? 'bg-sky-600 text-white hover:bg-sky-700' 
+                                    : 'bg-slate-200 text-slate-400 cursor-not-allowed'}"
+                                ${selected.length !== q.maxSelect ? 'disabled' : ''}>
+                                Comprobar respuesta (selected.length/{q.maxSelect})
+                            </button>
+                        ` : ''}
+
+                        ${state.selectedAnswer !== null && state.isAnswerCorrect === false ? `
+                            <div class="mt-6 p-5 bg-amber-50 border border-amber-200 rounded-xl">
+                                <p class="font-bold text-amber-800 mb-2">Explicación:</p>
+                                <p class="text-slate-700">${q.explanation}</p>
+                            </div>
+                            <button onclick="nextQuestion()" class="mt-6 w-full bg-emerald-600 text-white py-4 rounded-xl font-bold hover:bg-emerald-700 transition-all">
+                                Siguiente pregunta
+                            </button>
+                        ` : ''}
+                    </div>
+                </div>`;
+            }
+
+            if (state.view === 'results') {
+                const scorePerc = Math.round((state.score / state.activeQuestions.length) * 100);
+                app.innerHTML = `
+                <div class="max-w-md mx-auto text-center animate-fade-in bg-white p-12 rounded-[3rem] shadow-2xl">
+                    <h2 class="text-2xl font-black mb-2">${state.studentName}</h2>
+                    <p class="text-slate-400 uppercase text-xs font-bold mb-6">${state.currentMode}</p>
+                    <div class="text-7xl font-black text-emerald-600 mb-4">${scorePerc}%</div>
+                    <p class="text-lg font-bold text-slate-700 mb-10">${state.score} / ${state.activeQuestions.length} correctas</p>
+                    <button onclick="location.reload()" class="w-full bg-slate-900 text-white py-4 rounded-xl font-bold">VOLVER AL INICIO</button>
+                    <p class="mt-6 text-xs font-bold text-slate-400">
+                        ${state.emailStatus === 'success' ? '✅ Nota e imagen enviadas al correo' :
+                          state.emailStatus === 'error' ? '⚠️ Error al enviar nota e imagen' :
+                          '⏳ Enviando nota e imagen al correo...'}
+                    </p>
+                </div>`;
+            }
+        }
+        render();
+    </script>
+</body>
+</html>
